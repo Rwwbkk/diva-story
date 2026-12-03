@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<title>Diva Reviews Story Maker</title>
+<title>Diva Reviews Maker</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F7F0EA">
@@ -26,16 +26,29 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:Jost,'Segoe U
 .head h1{margin:0;font:400 clamp(26px,3.4vw,34px)/1.1 'Bodoni Moda',Georgia,serif;color:var(--burg)}
 .head .ar{font-family:Amiri,serif;font-weight:700;direction:rtl;font-size:22px;color:var(--taupe)}
 .preview{position:sticky;top:24px}
-.preview img{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;box-shadow:0 26px 40px -26px rgba(36,22,26,.55),0 2px 6px rgba(36,22,26,.12);background:var(--linen)}
+.preview img{display:block;width:100%;height:auto;aspect-ratio:var(--ar,9/16);border-radius:18px;box-shadow:0 26px 40px -26px rgba(36,22,26,.55),0 2px 6px rgba(36,22,26,.12);background:var(--linen)}
 .controls{display:flex;flex-direction:column;gap:30px;padding-top:4px}
 .field{display:flex;flex-direction:column;gap:10px}
 .lbl{font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--taupe);font-weight:500}
-.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;border:1px dashed rgba(107,26,46,.4);background:var(--paper);text-align:center;padding:22px;cursor:pointer;transition:background .15s,border-color .15s}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:130px;border:1px dashed rgba(107,26,46,.4);background:var(--paper);text-align:center;padding:22px;cursor:pointer;transition:background .15s,border-color .15s}
 .drop:hover,.drop.over{background:#fff;border-color:var(--burg)}
 .drop b{font:400 22px/1.2 'Bodoni Moda',Georgia,serif;color:var(--burg)}
 .drop span{font-size:14px;color:var(--taupe)}
 .drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .drop:focus-within{outline:2px solid var(--burg);outline-offset:3px}
+.drop.full{display:none}
+.shots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.shots:empty{display:none}
+.shot{display:grid;grid-template-columns:22px 58px minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--paper);border:1px solid var(--line);padding:10px 10px 10px 12px}
+.shot .n{font:italic 400 18px/1 'Bodoni Moda',Georgia,serif;color:var(--gold);text-align:center}
+.shot .th{width:58px;height:76px;object-fit:cover;object-position:top;display:block;background:var(--linen);border-radius:4px}
+.shot .tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;font-size:13px;color:var(--taupe)}
+.shot .ord{display:flex;flex-direction:column;gap:2px}
+.ib{width:34px;height:30px;display:grid;place-items:center;border:0;background:transparent;color:var(--burg);cursor:pointer;padding:0;border-radius:0;-webkit-appearance:none}
+.ib:hover{background:var(--ivory)}
+.ib:disabled{opacity:.25;cursor:default;background:transparent}
+.ib:focus-visible{outline:2px solid var(--burg);outline-offset:1px}
+.ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 input[type=number]{width:110px;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:0}
 input[type=number]:focus{outline:2px solid var(--burg);outline-offset:1px}
@@ -44,12 +57,12 @@ input[type=number]:focus{outline:2px solid var(--burg);outline-offset:1px}
 .seg label+label{border-left:1px solid var(--line)}
 .seg input{position:absolute;opacity:0}
 .seg i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.seg i.fr{border-radius:2px;width:auto;height:20px;box-shadow:inset 0 0 0 1.5px currentColor}
 .seg label:has(input:checked){background:var(--burg);color:var(--ivory)}
 .seg label:has(input:checked) i{box-shadow:0 0 0 1.5px var(--gold)}
+.seg label:has(input:checked) i.fr{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .seg label:has(input:focus-visible){outline:2px solid var(--burg);outline-offset:2px}
-.trim{display:grid;grid-template-columns:110px 1fr 46px;gap:8px 14px;align-items:center;font-size:15px}
-.trim output{font-variant-numeric:tabular-nums;color:var(--taupe);text-align:right}
-input[type=range]{width:100%;accent-color:var(--burg)}
+input[type=range]{width:100%;accent-color:var(--burg);margin:6px 0}
 .btns{display:flex;gap:12px;flex-wrap:wrap}
 .save{font:inherit;font-weight:500;font-size:15px;letter-spacing:.16em;text-transform:uppercase;padding:16px 28px;border:0;background:var(--burg);color:var(--ivory);cursor:pointer;-webkit-appearance:none;border-radius:0}
 .save:hover{background:var(--velvet)}
@@ -57,16 +70,18 @@ input[type=range]{width:100%;accent-color:var(--burg)}
 .save.ghost:hover{background:var(--paper)}
 .save:disabled{opacity:.55;cursor:default}
 .save:focus-visible{outline:2px solid var(--burg);outline-offset:3px}
-.note{font-size:14px;color:var(--taupe);max-width:46ch}
+.note{font-size:14px;color:var(--taupe);max-width:46ch;margin:0}
 .status{min-height:1.4em;font-size:14px;color:var(--burg)}
 canvas{display:none}
 body.render{background:#000}
 body.render .app{display:none}
-body.render canvas{display:block;width:1080px;height:1920px}
+body.render canvas{display:block}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   .preview{position:static;max-width:250px;width:100%;margin:0 auto}
   .head svg{width:110px}
+  .shot{grid-template-columns:16px 50px minmax(0,1fr) auto;gap:10px}
+  .shot .th{width:50px;height:66px}
 }
 </style>
 
@@ -81,35 +96,34 @@ body.render canvas{display:block;width:1080px;height:1920px}
 <main class="app">
   <header class="head">
     <div><svg viewBox="0 0 600 288.81" role="img" aria-label="Diva Boutique"><use href="#logo-primary"/></svg></div>
-    <div><h1>Reviews story</h1><span class="ar" lang="ar">آراء عميلاتنا</span></div>
+    <div><h1>Reviews</h1><span class="ar" lang="ar">آراء عميلاتنا</span></div>
   </header>
 
-  <div class="preview"><img id="out" alt="The finished story" width="1080" height="1920"></div>
+  <div class="preview"><img id="out" alt="The finished picture" width="1080" height="1920"></div>
 
   <div class="controls">
     <div class="field">
-      <span class="lbl">Her message</span>
-      <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><b>Add the screenshot</b><span>Choose it from your photos, or drop or paste it here</span></label>
+      <span class="lbl">Their messages</span>
+      <ol class="shots" id="shots"></ol>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple><b id="dropT">Add screenshots</b><span>Up to 5. Choose them from your photos, or drop or paste them here</span></label>
     </div>
-    <div class="field">
-      <span class="lbl">Trim the screenshot</span>
-      <div class="trim">
-        <label for="tt">From the top</label><input type="range" id="tt" min="0" max="45" value="0"><output id="tto">0%</output>
-        <label for="tb">From the bottom</label><input type="range" id="tb" min="0" max="45" value="0"><output id="tbo">0%</output>
-      </div>
-    </div>
-    <div class="row" style="gap:36px;align-items:flex-start">
-      <div class="field"><label class="lbl" for="num">Number</label><input type="number" id="num" min="1" max="999" value="1"></div>
+    <div class="row" style="gap:28px;align-items:flex-start">
+      <div class="field"><span class="lbl">Size</span>
+        <div class="seg" role="radiogroup" aria-label="Size">
+          <label><input type="radio" name="size" value="story" checked><i class="fr" style="aspect-ratio:9/16"></i>Story</label>
+          <label><input type="radio" name="size" value="post"><i class="fr" style="aspect-ratio:4/5"></i>Post</label>
+        </div></div>
       <div class="field"><span class="lbl">Colour</span>
         <div class="seg" role="radiogroup" aria-label="Colour">
           <label><input type="radio" name="theme" value="burgundy" checked><i style="background:var(--burg)"></i>Burgundy</label>
           <label><input type="radio" name="theme" value="ivory"><i style="background:var(--ivory)"></i>Ivory</label>
         </div></div>
+      <div class="field"><label class="lbl" for="num">Number</label><input type="number" id="num" min="1" max="999" value="1"></div>
     </div>
     <div class="field">
       <div class="btns"><button class="save" id="share" type="button" hidden>Save or share</button><button class="save" id="save" type="button">Download</button></div>
       <span class="status" id="status" role="status"></span>
-      <p class="note">1080 × 1920 PNG. On iPhone, tap Save or share, then Save Image, or send it straight to Instagram. Leave the number empty to hide it.</p>
+      <p class="note">One screenshot on a story makes the arch card. Two to five, or any post, lay out as prints, numbered from the number above. Leave the number empty to hide it. On iPhone, tap Save or share, then Save Image.</p>
     </div>
   </div>
 </main>
@@ -117,13 +131,16 @@ body.render canvas{display:block;width:1080px;height:1920px}
 
 <script>
 (() => {
-const W = 1080, H = 1920;
+const MAX = 5;
+const SIZES = {story: [1080, 1920], post: [1080, 1350]};
 const C = {burg:'#6B1A2E', velvet:'#3B0E1B', gold:'#C8A676', ivory:'#F7F0EA', paper:'#FFFCF9', ink:'#24161A', taupe:'#7A6668', line:'#DCCBBF', linen:'#EADDD3'};
 const THEMES = {
   burgundy: {bg:['#80283C', '#5E1628', '#3A0D1A'], card:C.ivory, ink:C.burg, sub:C.taupe, lines:C.gold, logo:C.ivory, acc:C.gold,
-             cardShadow:'rgba(18,3,8,.5)', shotShadow:'rgba(36,22,26,.20)', edge:'rgba(122,102,104,.28)', seal:C.velvet},
+             cardShadow:'rgba(18,3,8,.5)', shotShadow:'rgba(36,22,26,.20)', edge:'rgba(122,102,104,.28)', seal:C.velvet,
+             head:C.ivory, headSub:C.gold, arch:'rgba(200,166,118,.5)', archIn:'rgba(200,166,118,.24)', print:C.ivory, printShadow:'rgba(14,2,6,.55)'},
   ivory:    {bg:['#FFFDFB', '#F7F0EA', '#E9DCD1'], card:C.burg, ink:C.ivory, sub:C.gold, lines:C.gold, logo:C.burg, acc:C.gold,
-             cardShadow:'rgba(59,14,27,.32)', shotShadow:'rgba(10,2,5,.40)', edge:'rgba(200,166,118,.45)', seal:C.velvet},
+             cardShadow:'rgba(59,14,27,.32)', shotShadow:'rgba(10,2,5,.40)', edge:'rgba(200,166,118,.45)', seal:C.velvet,
+             head:C.burg, headSub:C.taupe, arch:'rgba(200,166,118,.8)', archIn:'rgba(200,166,118,.4)', print:C.burg, printShadow:'rgba(59,14,27,.38)'},
 };
 
 /* ---- the logo sprite, drawn as paths ---- */
@@ -155,6 +172,7 @@ function drawSym(ctx, id, x, y, w, fg, acc) {
   ctx.restore();
   return w * S.h / S.w;
 }
+const symH = (id, w) => w * SYM[id].h / SYM[id].w;
 
 /* ---- shapes ---- */
 if (!Path2D.prototype.roundRect) {
@@ -172,50 +190,58 @@ function arch(x, y, w, h, ry) {
   return p;
 }
 function rrect(x, y, w, h, r) { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; }
-
-/* a quiet stand-in chat, used until a screenshot is added */
-function placeholder(ctx, x, y, w, h) {
-  ctx.save(); ctx.clip(rrect(x, y, w, h, 26));
-  ctx.fillStyle = '#EFE6DF'; ctx.fillRect(x, y, w, h);
-  const bub = (bx, by, bw, lines, mine) => {
-    const bh = 34 + lines * 30;
-    ctx.fillStyle = mine ? '#E2CFC5' : '#FFFCF9';
-    ctx.fill(rrect(mine ? x + w - 36 - bw : x + 36, by, bw, bh, 22));
-    ctx.fillStyle = 'rgba(36,22,26,.13)';
-    for (let i = 0; i < lines; i++) {
-      const lw = (i === lines - 1 ? 0.55 : 0.86) * (bw - 56);
-      const lx = mine ? x + w - 36 - 28 - lw : x + 36 + bw - 28 - lw;
-      ctx.fill(rrect(lx, by + 26 + i * 30, lw, 12, 6));
-    }
-    return by + bh;
-  };
-  let yy = y + 40;
-  yy = bub(0, yy, w * 0.62, 2, true) + 26;
-  yy = bub(0, yy, w * 0.74, 3, false) + 26;
-  bub(0, yy, w * 0.40, 1, false);
-  ctx.restore();
-}
-
-/* ---- the story ---- */
-function render(ctx, o) {
-  const T = THEMES[o.theme] || THEMES.burgundy;
+function background(ctx, T, W, H) {
   ctx.clearRect(0, 0, W, H);
   const g = ctx.createRadialGradient(W / 2, H * 0.36, 40, W / 2, H * 0.42, H * 0.82);
   g.addColorStop(0, T.bg[0]); g.addColorStop(0.55, T.bg[1]); g.addColorStop(1, T.bg[2]);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+/* the part of a screenshot left after trimming */
+function crop(it) {
+  const iw = it.img.naturalWidth, ih = it.img.naturalHeight;
+  const sy = Math.round(ih * it.trimTop / 100);
+  const sh = Math.max(20, Math.round(ih * (1 - (it.trimTop + it.trimBottom) / 100)));
+  return {sx: 0, sy, sw: iw, sh, a: sh / iw};
+}
+
+/* a quiet stand-in chat, used until a screenshot is added */
+function placeholder(ctx, x, y, w, h, k = 1) {
+  ctx.save(); ctx.clip(rrect(x, y, w, h, 26 * k));
+  ctx.fillStyle = '#EFE6DF'; ctx.fillRect(x, y, w, h);
+  const bub = (by, bw, lines, mine) => {
+    const bh = (34 + lines * 30) * k;
+    ctx.fillStyle = mine ? '#E2CFC5' : '#FFFCF9';
+    ctx.fill(rrect(mine ? x + w - 36 * k - bw : x + 36 * k, by, bw, bh, 22 * k));
+    ctx.fillStyle = 'rgba(36,22,26,.13)';
+    for (let i = 0; i < lines; i++) {
+      const lw = (i === lines - 1 ? 0.55 : 0.86) * (bw - 56 * k);
+      const lx = mine ? x + w - 36 * k - 28 * k - lw : x + 36 * k + bw - 28 * k - lw;
+      ctx.fill(rrect(lx, by + (26 + i * 30) * k, lw, 12 * k, 6 * k));
+    }
+    return by + bh;
+  };
+  let yy = y + 40 * k;
+  yy = bub(yy, w * 0.62, 2, true) + 26 * k;
+  yy = bub(yy, w * 0.74, 3, false) + 26 * k;
+  bub(yy, w * 0.40, 1, false);
+  ctx.restore();
+}
+
+/* ---- one review: the arch card (story) ---- */
+function renderCard(ctx, o) {
+  const W = 1080, H = 1920;
+  const T = THEMES[o.theme] || THEMES.burgundy;
+  background(ctx, T, W, H);
+  const it = o.items[0];
 
   // the screenshot area
   const maxW = 800, maxH = 780;
-  let aspect = 0.68, sx = 0, sy = 0, sw = 0, sh = 0;
-  if (o.img) {
-    sw = o.img.naturalWidth; sy = Math.round(o.img.naturalHeight * o.trimTop / 100);
-    sh = Math.max(20, Math.round(o.img.naturalHeight * (1 - (o.trimTop + o.trimBottom) / 100)));
-    aspect = sh / sw;
-  }
+  let aspect = 0.68, c = null;
+  if (it) { c = crop(it); aspect = c.a; }
   let shotW = Math.min(maxW, maxH / aspect), shotH = shotW * aspect;
 
   // vertical rhythm
-  const logoW = 280, logoH = logoW * SYM['logo-primary'].h / SYM['logo-primary'].w;
+  const logoW = 280, logoH = symH('logo-primary', logoW);
   const cardW = 940, cardX = (W - cardW) / 2, ry = 230;
   const headH = 318, footH = 124, sealR = 70;
   const cardH = headH + shotH + footH;
@@ -250,45 +276,147 @@ function render(ctx, o) {
   const frame = rrect(shX, shY, shotW, shotH, 26);
   ctx.save(); ctx.shadowColor = T.shotShadow; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
   ctx.fillStyle = '#EFE6DF'; ctx.fill(frame); ctx.restore();
-  if (o.img) { ctx.save(); ctx.clip(frame); ctx.drawImage(o.img, sx, sy, sw, sh, shX, shY, shotW, shotH); ctx.restore(); }
+  if (c) { ctx.save(); ctx.clip(frame); ctx.drawImage(it.img, c.sx, c.sy, c.sw, c.sh, shX, shY, shotW, shotH); ctx.restore(); }
   else placeholder(ctx, shX, shY, shotW, shotH);
   ctx.strokeStyle = T.edge; ctx.lineWidth = 1.5; ctx.stroke(frame);
 
   // the seal, half on the card
-  const cx = W / 2, cy = cardY + cardH;
-  ctx.save(); ctx.shadowColor = 'rgba(18,3,8,.35)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-  ctx.beginPath(); ctx.arc(cx, cy, sealR, 0, Math.PI * 2); ctx.fillStyle = T.seal; ctx.fill(); ctx.restore();
-  ctx.beginPath(); ctx.arc(cx, cy, sealR - 7, 0, Math.PI * 2); ctx.strokeStyle = C.gold; ctx.lineWidth = 2; ctx.stroke();
-  const mode = o.seal || 'd';
-  if (mode === 'woman') { const w = 44, h = w * SYM['glyph-woman'].h / SYM['glyph-woman'].w; drawSym(ctx, 'glyph-woman', cx - w / 2 - 2, cy - h / 2, w, C.gold, C.gold); }
-  else if (mode === 'd') { const w = 84, h = w * SYM['glyph-d'].h / SYM['glyph-d'].w; drawSym(ctx, 'glyph-d', cx - w / 2 + 4, cy - h / 2 - 2, w, C.gold, C.gold); }
-  else { const w = 62, h = w * 4 / 3; drawSym(ctx, 'logo-monogram', cx - w / 2, cy - h / 2 - 2, w, C.gold, C.gold); }
+  seal(ctx, W / 2, cardY + cardH, sealR, null);
+}
+
+/* the velvet seal: a number, or the D */
+function seal(ctx, cx, cy, r, label) {
+  ctx.save(); ctx.shadowColor = 'rgba(18,3,8,.35)'; ctx.shadowBlur = r * 0.26; ctx.shadowOffsetY = r * 0.09;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = C.velvet; ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, r - r * 0.1, 0, Math.PI * 2); ctx.strokeStyle = C.gold; ctx.lineWidth = Math.max(1.5, r * 0.028); ctx.stroke();
+  if (label) {
+    ctx.fillStyle = C.gold; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'ltr';
+    ctx.font = `italic 400 ${Math.round(r * 0.78)}px "Bodoni Moda"`;
+    ctx.fillText(label, cx, cy + r * 0.04);
+    ctx.textBaseline = 'alphabetic';
+  } else {
+    const w = r * 1.2, h = symH('glyph-d', w);
+    drawSym(ctx, 'glyph-d', cx - w / 2 + r * 0.06, cy - h / 2 - r * 0.03, w, C.gold, C.gold);
+  }
+}
+
+/* ---- several reviews: prints cascading down a gold arch (story or post) ---- */
+const TILT = [-3.2, 2.6, -2.1, 3.0, -2.6];
+function renderPrints(ctx, o) {
+  const [W, H] = SIZES[o.size] || SIZES.story, post = o.size === 'post';
+  const T = THEMES[o.theme] || THEMES.burgundy;
+  background(ctx, T, W, H);
+
+  // the page arch, two gold hairlines
+  const L = post ? {archTop: 46, ry: 380, logoW: 190, logoTop: 112, ar: 58, arGap: 76, en: 26, enGap: 40, top: 392, bot: 1284, pad: 12, sealR: 34}
+                 : {archTop: 196, ry: 430, logoW: 250, logoTop: 300, ar: 76, arGap: 98, en: 30, enGap: 48, top: 652, bot: 1652, pad: 15, sealR: 42};
+  const ax = 64, aw = W - 128;
+  ctx.strokeStyle = T.arch; ctx.lineWidth = 2; ctx.stroke(arch(ax, L.archTop, aw, H - L.archTop + 40, L.ry));
+  ctx.strokeStyle = T.archIn; ctx.lineWidth = 1.2; ctx.stroke(arch(ax + 13, L.archTop + 13, aw - 26, H - L.archTop + 40, L.ry - 13));
+
+  // heading inside the arch
+  const logoH = drawSym(ctx, 'logo-primary', (W - L.logoW) / 2, L.logoTop, L.logoW, T.logo, T.acc);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  const arY = L.logoTop + logoH + L.arGap;
+  ctx.direction = 'rtl'; ctx.fillStyle = T.head; ctx.font = `700 ${L.ar}px Amiri`;
+  ctx.fillText('آراء عميلاتنا', W / 2, arY);
+  ctx.direction = 'ltr'; ctx.fillStyle = T.headSub; ctx.font = `italic 400 ${L.en}px "Bodoni Moda"`;
+  ctx.fillText('In her words', W / 2, arY + L.enGap);
+
+  // the prints: screenshots, or stand-ins until there are some
+  const shots = o.items.length ? o.items.map(it => ({it, c: crop(it)})) : [0.62, 0.5, 0.7].map(a => ({it: null, c: {a}}));
+  // two staggered columns: the first print top left, the second lower on the right, then each next
+  // print under whichever column is shorter. Same-column prints never touch; the largest size that fits is used.
+  const n = shots.length, pad = L.pad, avail = L.bot - L.top, edge = 50, gap = post ? 24 : 30;
+  const wMax = W * (n === 1 ? (post ? 0.6 : 0.74) : n === 2 ? 0.62 : 0.5);
+  const sMax = n === 2 ? 0.55 : 0.4, sMin = 0.12;
+  const heights = cw => shots.map(s => (cw - 2 * pad) * s.c.a + 2 * pad);
+  const place = (cw, st, g = gap) => {
+    const h = heights(cw), y = [], col = [], bottom = [0, 0];
+    for (let i = 0; i < n; i++) {
+      let c, v;
+      if (i === 0) { c = 0; v = 0; }
+      else if (i === 1) { c = 1; v = st * h[0]; }
+      else { c = bottom[0] <= bottom[1] ? 0 : 1; v = bottom[c] + g; }
+      y.push(v); col.push(c); bottom[c] = v + h[i];
+    }
+    return {h, y, col, total: Math.max(...bottom)};
+  };
+  let lo = W * 0.12, hi = wMax;
+  if (place(hi, sMin).total > avail) { for (let k = 0; k < 32; k++) { const m = (lo + hi) / 2; if (place(m, sMin).total <= avail) lo = m; else hi = m; } hi = lo; }
+  const cw = hi;
+  // as much stagger as still fits
+  let st = sMin;
+  if (n > 1) { if (place(cw, sMax).total <= avail) st = sMax; else { let a = sMin, b = sMax; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (place(cw, m).total <= avail) a = m; else b = m; } st = a; } }
+  // and with room still to spare, more air between prints in a column
+  let g = gap;
+  if (n > 2) { const gMax = post ? 56 : 96; if (place(cw, st, gMax).total <= avail) g = gMax; else { let a = gap, b = gMax; for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (place(cw, st, m).total <= avail) a = m; else b = m; } g = a; } }
+  const {h, y: ys, col, total} = place(cw, st, g);
+  const y0 = L.top + (avail - total) / 2;
+  const dx = n === 1 ? 0 : Math.min((W - 2 * edge - cw) / 2, cw * (n === 2 ? 0.5 : 0.46));
+  const start = o.num || 0;
+
+  // the left column first, then the right one over it
+  const order = shots.map((s, i) => i).sort((a, b) => col[a] - col[b] || a - b);
+  order.forEach(i => {
+    const s = shots[i];
+    const side = n === 1 ? 0 : (col[i] ? 1 : -1);
+    const cx = W / 2 + side * dx, cy = y0 + ys[i] + h[i] / 2;
+    const tilt = (n === 1 ? -1.6 : side * Math.abs(TILT[i % TILT.length])) * Math.PI / 180;
+    const sw = cw - 2 * pad, sh = h[i] - 2 * pad;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(tilt);
+    const outer = rrect(-cw / 2, -h[i] / 2, cw, h[i], post ? 8 : 10);
+    ctx.save(); ctx.shadowColor = T.printShadow; ctx.shadowBlur = post ? 34 : 44; ctx.shadowOffsetY = post ? 14 : 18;
+    ctx.fillStyle = T.print; ctx.fill(outer); ctx.restore();
+    const inner = rrect(-sw / 2, -sh / 2, sw, sh, post ? 6 : 8);
+    if (s.it) { ctx.save(); ctx.clip(inner); ctx.drawImage(s.it.img, s.c.sx, s.c.sy, s.c.sw, s.c.sh, -sw / 2, -sh / 2, sw, sh); ctx.restore(); }
+    else placeholder(ctx, -sw / 2, -sh / 2, sw, sh, sw / 800);
+    ctx.strokeStyle = T.edge; ctx.lineWidth = 1.2; ctx.stroke(inner);
+    // the seal on the print's outer top corner
+    const sx = (side || -1) * (cw / 2 - L.sealR * 0.35), sy = -h[i] / 2 + L.sealR * 0.35;
+    seal(ctx, sx, sy, L.sealR, start ? String(start + i).padStart(2, '0') : null);
+    ctx.restore();
+  });
+}
+
+function render(ctx, o) {
+  if ((o.size || 'story') === 'story' && o.items.length <= 1) renderCard(ctx, o); else renderPrints(ctx, o);
 }
 
 /* ---- page ---- */
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const q = new URLSearchParams(location.search);
-const state = {theme: 'burgundy', num: 1, trimTop: 0, trimBottom: 0, img: null, seal: q.get('seal') || 'd'};
-const fontsReady = Promise.all(['700 80px Amiri', 'italic 400 34px "Bodoni Moda"'].map(f => document.fonts.load(f, 'آراء N°'))).catch(() => {});
+const state = {theme: 'burgundy', size: 'story', num: 1, items: []};
+const fontsReady = Promise.all(['700 80px Amiri', 'italic 400 34px "Bodoni Moda"'].map(f => document.fonts.load(f, 'آراء N°0123456789'))).catch(() => {});
+function setCanvas() { const [w, h] = SIZES[state.size]; if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; }
+const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
 
 if (q.has('render')) {
+  // render-only mode for building pictures: ?render=burgundy&size=post&n=3&shots=a.png~10~5|b.png
   document.body.classList.add('render');
-  state.theme = q.get('render');
+  state.theme = q.get('render'); state.size = q.get('size') || 'story';
   state.num = q.has('n') ? +q.get('n') || 0 : 1;
-  state.trimTop = +(q.get('tt') || 0); state.trimBottom = +(q.get('tb') || 0);
-  const go = () => fontsReady.then(() => render(ctx, state));
-  if (q.get('shot')) { const im = new Image(); im.onload = () => { state.img = im; go(); }; im.src = q.get('shot'); } else go();
+  const list = q.get('shots') ? q.get('shots').split('|') : q.get('shot') ? [q.get('shot') + '~' + (q.get('tt') || 0) + '~' + (q.get('tb') || 0)] : [];
+  setCanvas(); cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px';
+  Promise.all(list.map(s => { const [src, tt, tb] = s.split('~'); return loadImg(src).then(img => ({img, trimTop: +tt || 0, trimBottom: +tb || 0})); }))
+    .then(items => { state.items = items; return fontsReady; }).then(() => render(ctx, state));
   return;
 }
 
 const out = document.getElementById('out'), status = document.getElementById('status');
 const shareBtn = document.getElementById('share'), saveBtn = document.getElementById('save');
+const list = document.getElementById('shots'), drop = document.getElementById('drop'), file = document.getElementById('file');
 let pending = 0, ready = null, readyUrl = '', job = 0;
-const fileName = () => 'diva-review' + (state.num ? '-' + String(state.num).padStart(2, '0') : '') + '.png';
+function fileName() {
+  const pad = k => String(k).padStart(2, '0'), n = state.items.length;
+  if (state.size === 'story' && n <= 1) return 'diva-review' + (state.num ? '-' + pad(state.num) : '') + '.png';
+  return 'diva-reviews' + (state.num ? '-' + pad(state.num) + (n > 1 ? '-' + pad(state.num + n - 1) : '') : '') + (state.size === 'post' ? '-post' : '') + '.png';
+}
 function update() {
   cancelAnimationFrame(pending);
   shareBtn.disabled = saveBtn.disabled = true;
   pending = requestAnimationFrame(() => {
+    setCanvas();
     render(ctx, state);
     const my = ++job;
     cv.toBlob(blob => {
@@ -297,6 +425,8 @@ function update() {
       if (readyUrl) URL.revokeObjectURL(readyUrl);
       readyUrl = URL.createObjectURL(blob);
       out.src = readyUrl;
+      out.width = cv.width; out.height = cv.height;
+      out.style.setProperty('--ar', cv.width + '/' + cv.height);
       shareBtn.disabled = saveBtn.disabled = false;
     }, 'image/png');
   });
@@ -305,26 +435,74 @@ try {
   const probe = new File([new Blob(['x'], {type: 'image/png'})], 'p.png', {type: 'image/png'});
   if (navigator.canShare && navigator.canShare({files: [probe]})) { shareBtn.hidden = false; saveBtn.classList.add('ghost'); }
 } catch (e) {}
-function setImage(file) {
-  if (!file || !/^image\//.test(file.type)) { status.textContent = 'That file is not a picture.'; return; }
-  const url = URL.createObjectURL(file), im = new Image();
-  im.onload = () => { state.img = im; status.textContent = ''; update(); };
-  im.onerror = () => { status.textContent = 'That picture could not be opened.'; };
-  im.src = url;
+
+/* the list of screenshots */
+const ICON = {up: '<path d="M4 10l4-4 4 4"/>', down: '<path d="M4 6l4 4 4-4"/>', del: '<path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/>'};
+const NAME = {up: 'Move up', down: 'Move down', del: 'Remove'};
+function drawList() {
+  list.textContent = '';
+  state.items.forEach((it, i) => {
+    const li = document.createElement('li'); li.className = 'shot';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
+    const th = document.createElement('img'); th.className = 'th'; th.src = it.url; th.alt = '';
+    const tr = document.createElement('div'); tr.className = 'tr';
+    for (const [key, word] of [['trimTop', 'Top'], ['trimBottom', 'Bottom']]) {
+      const id = 'r' + i + key, lab = document.createElement('label'), r = document.createElement('input');
+      lab.htmlFor = id; lab.textContent = word;
+      r.type = 'range'; r.id = id; r.min = 0; r.max = 45; r.value = it[key];
+      r.setAttribute('aria-label', 'Trim screenshot ' + (i + 1) + ' from the ' + word.toLowerCase());
+      r.addEventListener('input', () => { it[key] = +r.value; update(); });
+      tr.append(lab, r);
+    }
+    const ord = document.createElement('div'); ord.className = 'ord';
+    for (const act of ['up', 'down', 'del']) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ib';
+      b.setAttribute('aria-label', NAME[act] + ', screenshot ' + (i + 1));
+      b.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true">' + ICON[act] + '</svg>';
+      if ((act === 'up' && i === 0) || (act === 'down' && i === state.items.length - 1)) b.disabled = true;
+      b.addEventListener('click', () => act === 'del' ? removeAt(i) : move(i, act === 'up' ? -1 : 1));
+      ord.append(b);
+    }
+    li.append(n, th, tr, ord);
+    list.append(li);
+  });
+  drop.classList.toggle('full', state.items.length >= MAX);
+  document.getElementById('dropT').textContent = state.items.length ? 'Add more' : 'Add screenshots';
 }
-const drop = document.getElementById('drop'), file = document.getElementById('file');
-file.addEventListener('change', () => setImage(file.files[0]));
+function move(i, d) {
+  const j = i + d; if (j < 0 || j >= state.items.length) return;
+  [state.items[i], state.items[j]] = [state.items[j], state.items[i]];
+  drawList(); update();
+  list.children[j]?.querySelector(d < 0 ? '.ib' : '.ib + .ib')?.focus();
+}
+function removeAt(i) {
+  const [it] = state.items.splice(i, 1);
+  URL.revokeObjectURL(it.url);
+  drawList(); update(); status.textContent = '';
+}
+function addFiles(files) {
+  const pics = [...files].filter(f => f && /^image\//.test(f.type));
+  if (!pics.length) { if (files.length) status.textContent = 'That file is not a picture.'; return; }
+  const room = MAX - state.items.length;
+  const take = pics.slice(0, Math.max(0, room));
+  status.textContent = pics.length > room ? `Five screenshots fit. ${room ? 'The first ' + room + ' were added.' : 'Remove one to add another.'}` : '';
+  Promise.all(take.map(f => { const url = URL.createObjectURL(f); return loadImg(url).then(img => ({img, url, trimTop: 0, trimBottom: 0}), () => { URL.revokeObjectURL(url); return null; }); }))
+    .then(items => {
+      const ok = items.filter(Boolean);
+      if (ok.length < items.length) status.textContent = 'A picture could not be opened.';
+      state.items.push(...ok); drawList(); update();
+    });
+}
+file.addEventListener('change', () => { addFiles(file.files); file.value = ''; });
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => setImage(e.dataTransfer.files[0]));
-document.addEventListener('paste', e => { const it = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/')); if (it) setImage(it.getAsFile()); });
-for (const [id, key] of [['tt', 'trimTop'], ['tb', 'trimBottom']]) {
-  const r = document.getElementById(id), o = document.getElementById(id + 'o');
-  r.addEventListener('input', () => { state[key] = +r.value; o.textContent = r.value + '%'; update(); });
-}
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+document.addEventListener('paste', e => { const its = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (its.length) addFiles(its); });
+
 const num = document.getElementById('num');
 num.addEventListener('input', () => { state.num = Math.max(0, Math.min(999, Math.floor(+num.value) || 0)); update(); });
 document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { state.theme = r.value; update(); }));
+document.querySelectorAll('input[name=size]').forEach(r => r.addEventListener('change', () => { state.size = r.value; update(); }));
 
 shareBtn.addEventListener('click', () => {
   if (!ready) return;
