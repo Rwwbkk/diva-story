@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<title>Diva Reviews Maker</title>
+<title>Diva Story Maker</title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#F7F0EA">
@@ -51,7 +51,10 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:Jost,'Segoe U
 .ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 input[type=number]{width:110px;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:0}
-input[type=number]:focus{outline:2px solid var(--burg);outline-offset:1px}
+input[type=number]:focus,input[type=text]:focus{outline:2px solid var(--burg);outline-offset:1px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:10px 12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:0;-webkit-appearance:none}
+.words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media (max-width:520px){.words{grid-template-columns:minmax(0,1fr)}}
 .seg{display:inline-flex;border:1px solid var(--line);background:var(--paper)}
 .seg label{position:relative;display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;font-size:15px}
 .seg label+label{border-left:1px solid var(--line)}
@@ -96,16 +99,20 @@ body.render canvas{display:block}
 <main class="app">
   <header class="head">
     <div><svg viewBox="0 0 600 288.81" role="img" aria-label="Diva Boutique"><use href="#logo-primary"/></svg></div>
-    <div><h1>Reviews</h1><span class="ar" lang="ar">آراء عميلاتنا</span></div>
+    <div><h1>Story maker</h1></div>
   </header>
 
   <div class="preview"><img id="out" alt="The finished picture" width="1080" height="1920"></div>
 
   <div class="controls">
     <div class="field">
-      <span class="lbl">Their messages</span>
+      <span class="lbl">Pictures</span>
       <ol class="shots" id="shots"></ol>
-      <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple><b id="dropT">Add screenshots</b><span>Up to 5. Choose them from your photos, or drop or paste them here</span></label>
+      <label class="drop" id="drop"><input type="file" id="file" accept="image/*" multiple><b id="dropT">Add pictures</b><span>Up to 5. Choose them from your photos, or drop or paste them here</span></label>
+    </div>
+    <div class="words">
+      <div class="field"><label class="lbl" for="title">Title</label><input type="text" id="title" dir="auto" value="آراء عميلاتنا" autocomplete="off"></div>
+      <div class="field"><label class="lbl" for="sub">Under the title</label><input type="text" id="sub" dir="auto" value="In her words" autocomplete="off"></div>
     </div>
     <div class="row" style="gap:28px;align-items:flex-start">
       <div class="field"><span class="lbl">Size</span>
@@ -123,7 +130,7 @@ body.render canvas{display:block}
     <div class="field">
       <div class="btns"><button class="save" id="share" type="button" hidden>Save or share</button><button class="save" id="save" type="button">Download</button></div>
       <span class="status" id="status" role="status"></span>
-      <p class="note">One screenshot on a story makes the arch card. Two to five, or any post, lay out as prints, numbered from the number above. Leave the number empty to hide it. On iPhone, tap Save or share, then Save Image.</p>
+      <p class="note">One picture on a story makes the arch card. Two to five, or any post, lay out as prints, numbered from the number above. Leave the number or a line empty to hide it. On iPhone, tap Save or share, then Save Image.</p>
     </div>
   </div>
 </main>
@@ -204,6 +211,34 @@ function crop(it) {
   return {sx: 0, sy, sw: iw, sh, a: sh / iw};
 }
 
+/* ---- the editable words: Arabic in Amiri, anything else in Bodoni; shrunk, then split in two lines, to fit ---- */
+const hasAr = t => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(t);
+function textStyle(kind, full, size) {
+  const ar = hasAr(full);
+  if (kind === 'title') return {dir: ar ? 'rtl' : 'ltr', font: ar ? `700 ${size}px Amiri, "Bodoni Moda", serif` : `400 ${Math.round(size * 0.86)}px "Bodoni Moda", Amiri, serif`};
+  return {dir: ar ? 'rtl' : 'ltr', font: ar ? `700 ${Math.round(size * 1.4)}px Amiri, "Bodoni Moda", serif` : `italic 400 ${size}px "Bodoni Moda", Amiri, serif`};
+}
+function fitText(ctx, kind, raw, size, min, maxW) {
+  const text = (raw || '').trim().replace(/\s+/g, ' ');
+  if (!text) return null;
+  const w = (t, sz) => { const st = textStyle(kind, text, sz); ctx.font = st.font; ctx.direction = st.dir; return ctx.measureText(t).width; };
+  for (let sz = size; sz >= Math.max(min, Math.round(size * 0.8)); sz -= 2) if (w(text, sz) <= maxW) return {text, size: sz, lines: [text]};
+  const words = text.split(' ');
+  const split = sz => { let pick = null, score = Infinity; for (let k = 1; k < words.length; k++) { const a = words.slice(0, k).join(' '), b = words.slice(k).join(' '), wa = w(a, sz), wb = w(b, sz); const sc = Math.max(wa, wb); if (sc < score) { score = sc; pick = [a, b]; } } return {pick, score}; };
+  if (words.length > 1) for (let sz = size; sz >= min; sz -= 2) { const r = split(sz); if (r.score <= maxW) return {text, size: sz, lines: r.pick}; }
+  return {text, size: min, lines: words.length > 1 ? split(min).pick : [text]};
+}
+function drawText(ctx, kind, f, x, y, lh, color, maxW) {
+  const st = textStyle(kind, f.text, f.size);
+  ctx.font = st.font; ctx.direction = st.dir; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  f.lines.forEach((t, i) => ctx.fillText(t, x, y + i * lh, maxW));
+  ctx.direction = 'ltr';
+  return y + (f.lines.length - 1) * lh;
+}
+const lineH = (kind, f) => f.size * (kind === 'title' ? (hasAr(f.text) ? 1.22 : 1.12) : (hasAr(f.text) ? 1.75 : 1.4));
+/* room between the title and the line under it: Arabic needs more */
+const subGap = (base, f) => base + (hasAr(f.text) ? f.size * 0.75 : 0);
+
 /* a quiet stand-in chat, used until a screenshot is added */
 function placeholder(ctx, x, y, w, h, k = 1) {
   ctx.save(); ctx.clip(rrect(x, y, w, h, 26 * k));
@@ -234,8 +269,16 @@ function renderCard(ctx, o) {
   background(ctx, T, W, H);
   const it = o.items[0];
 
+  // the words first: the head grows with them, the screenshot gives way
+  const tf = fitText(ctx, 'title', o.title, 80, 44, 760), sf = fitText(ctx, 'sub', o.sub, 32, 22, 760);
+  let hb;
+  if (tf) { hb = 222 + (tf.lines.length - 1) * lineH('title', tf); if (sf) hb += subGap(50, sf) + (sf.lines.length - 1) * lineH('sub', sf); }
+  else if (sf) hb = 200 + (sf.lines.length - 1) * lineH('sub', sf);
+  else hb = 134;
+  const headH = Math.round(hb + 46);
+
   // the screenshot area
-  const maxW = 800, maxH = 780;
+  const maxW = 800, maxH = 780 - Math.max(0, headH - 318);
   let aspect = 0.68, c = null;
   if (it) { c = crop(it); aspect = c.a; }
   let shotW = Math.min(maxW, maxH / aspect), shotH = shotW * aspect;
@@ -243,7 +286,7 @@ function renderCard(ctx, o) {
   // vertical rhythm
   const logoW = 280, logoH = symH('logo-primary', logoW);
   const cardW = 940, cardX = (W - cardW) / 2, ry = 230;
-  const headH = 318, footH = 124, sealR = 70;
+  const footH = 124, sealR = 70;
   const cardH = headH + shotH + footH;
   const groupH = logoH + 78 + cardH + sealR;
   const safeTop = 210, safeBot = 1700;
@@ -266,10 +309,10 @@ function renderCard(ctx, o) {
     ctx.fillStyle = T.ink; ctx.font = 'italic 400 34px "Bodoni Moda"';
     ctx.fillText('N° ' + String(o.num).padStart(2, '0'), W / 2, cardY + 122);
   }
-  ctx.direction = 'rtl'; ctx.fillStyle = T.ink; ctx.font = '700 80px Amiri';
-  ctx.fillText('آراء عميلاتنا', W / 2, cardY + 222);
-  ctx.direction = 'ltr'; ctx.fillStyle = T.sub; ctx.font = 'italic 400 32px "Bodoni Moda"';
-  ctx.fillText('In her words', W / 2, cardY + 272);
+  if (tf) {
+    const last = drawText(ctx, 'title', tf, W / 2, cardY + 222, lineH('title', tf), T.ink, 780);
+    if (sf) drawText(ctx, 'sub', sf, W / 2, last + subGap(50, sf), lineH('sub', sf), T.sub, 780);
+  } else if (sf) drawText(ctx, 'sub', sf, W / 2, cardY + 200, lineH('sub', sf), T.sub, 780);
 
   // screenshot
   const shX = (W - shotW) / 2, shY = cardY + headH;
@@ -317,11 +360,12 @@ function renderPrints(ctx, o) {
   // heading inside the arch
   const logoH = drawSym(ctx, 'logo-primary', (W - L.logoW) / 2, L.logoTop, L.logoW, T.logo, T.acc);
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const arY = L.logoTop + logoH + L.arGap;
-  ctx.direction = 'rtl'; ctx.fillStyle = T.head; ctx.font = `700 ${L.ar}px Amiri`;
-  ctx.fillText('آراء عميلاتنا', W / 2, arY);
-  ctx.direction = 'ltr'; ctx.fillStyle = T.headSub; ctx.font = `italic 400 ${L.en}px "Bodoni Moda"`;
-  ctx.fillText('In her words', W / 2, arY + L.enGap);
+  const tMax = post ? 720 : 800;
+  const tf = fitText(ctx, 'title', o.title, L.ar, post ? 36 : 44, tMax), sf = fitText(ctx, 'sub', o.sub, L.en, post ? 18 : 22, tMax);
+  let last = L.logoTop + logoH;
+  if (tf) last = drawText(ctx, 'title', tf, W / 2, last + L.arGap, lineH('title', tf), T.head, tMax);
+  if (sf) last = drawText(ctx, 'sub', sf, W / 2, last + (tf ? subGap(L.enGap, sf) : L.arGap * 0.7), lineH('sub', sf), T.headSub, tMax);
+  L.top = Math.max(L.top, Math.round(last + (post ? 73 : 86)));
 
   // the prints: screenshots, or stand-ins until there are some
   const shots = o.items.length ? o.items.map(it => ({it, c: crop(it)})) : [0.62, 0.5, 0.7].map(a => ({it: null, c: {a}}));
@@ -386,8 +430,8 @@ function render(ctx, o) {
 /* ---- page ---- */
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const q = new URLSearchParams(location.search);
-const state = {theme: 'burgundy', size: 'story', num: 1, items: []};
-const fontsReady = Promise.all(['700 80px Amiri', 'italic 400 34px "Bodoni Moda"'].map(f => document.fonts.load(f, 'آراء N°0123456789'))).catch(() => {});
+const state = {theme: 'burgundy', size: 'story', num: 1, items: [], title: 'آراء عميلاتنا', sub: 'In her words'};
+const fontsReady = Promise.all(['700 80px Amiri', 'italic 400 34px "Bodoni Moda"', '400 34px "Bodoni Moda"'].map(f => document.fonts.load(f, 'آراء N°0123456789'))).catch(() => {});
 function setCanvas() { const [w, h] = SIZES[state.size]; if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h; }
 const loadImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
 
@@ -396,6 +440,8 @@ if (q.has('render')) {
   document.body.classList.add('render');
   state.theme = q.get('render'); state.size = q.get('size') || 'story';
   state.num = q.has('n') ? +q.get('n') || 0 : 1;
+  if (q.has('title')) state.title = q.get('title');
+  if (q.has('sub')) state.sub = q.get('sub');
   const list = q.get('shots') ? q.get('shots').split('|') : q.get('shot') ? [q.get('shot') + '~' + (q.get('tt') || 0) + '~' + (q.get('tb') || 0)] : [];
   setCanvas(); cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px';
   Promise.all(list.map(s => { const [src, tt, tb] = s.split('~'); return loadImg(src).then(img => ({img, trimTop: +tt || 0, trimBottom: +tb || 0})); }))
@@ -409,8 +455,7 @@ const list = document.getElementById('shots'), drop = document.getElementById('d
 let pending = 0, ready = null, readyUrl = '', job = 0;
 function fileName() {
   const pad = k => String(k).padStart(2, '0'), n = state.items.length;
-  if (state.size === 'story' && n <= 1) return 'diva-review' + (state.num ? '-' + pad(state.num) : '') + '.png';
-  return 'diva-reviews' + (state.num ? '-' + pad(state.num) + (n > 1 ? '-' + pad(state.num + n - 1) : '') : '') + (state.size === 'post' ? '-post' : '') + '.png';
+  return 'diva-' + state.size + (state.num ? '-' + pad(state.num) + (n > 1 ? '-' + pad(state.num + n - 1) : '') : '') + '.png';
 }
 function update() {
   cancelAnimationFrame(pending);
@@ -467,7 +512,7 @@ function drawList() {
     list.append(li);
   });
   drop.classList.toggle('full', state.items.length >= MAX);
-  document.getElementById('dropT').textContent = state.items.length ? 'Add more' : 'Add screenshots';
+  document.getElementById('dropT').textContent = state.items.length ? 'Add more' : 'Add pictures';
 }
 function move(i, d) {
   const j = i + d; if (j < 0 || j >= state.items.length) return;
@@ -485,7 +530,7 @@ function addFiles(files) {
   if (!pics.length) { if (files.length) status.textContent = 'That file is not a picture.'; return; }
   const room = MAX - state.items.length;
   const take = pics.slice(0, Math.max(0, room));
-  status.textContent = pics.length > room ? `Five screenshots fit. ${room ? 'The first ' + room + ' were added.' : 'Remove one to add another.'}` : '';
+  status.textContent = pics.length > room ? `Five pictures fit. ${room ? 'The first ' + room + ' were added.' : 'Remove one to add another.'}` : '';
   Promise.all(take.map(f => { const url = URL.createObjectURL(f); return loadImg(url).then(img => ({img, url, trimTop: 0, trimBottom: 0}), () => { URL.revokeObjectURL(url); return null; }); }))
     .then(items => {
       const ok = items.filter(Boolean);
@@ -499,6 +544,7 @@ file.addEventListener('change', () => { addFiles(file.files); file.value = ''; }
 drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
 document.addEventListener('paste', e => { const its = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (its.length) addFiles(its); });
 
+for (const key of ['title', 'sub']) { const el = document.getElementById(key); state[key] = el.value; el.addEventListener('input', () => { state[key] = el.value; update(); }); }
 const num = document.getElementById('num');
 num.addEventListener('input', () => { state.num = Math.max(0, Math.min(999, Math.floor(+num.value) || 0)); update(); });
 document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { state.theme = r.value; update(); }));
